@@ -1,0 +1,27 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+
+# Local data / secrets
+otpstore.db
+otpstore.db-shm
+otpstore.db-wal
+*.db
+*.db-shm
+*.db-wal
+appsettings.Local.json
+
+# Node
+node_modules/
+dist/
+
+# Misc
+*.log
+
+# Local env
+.env
