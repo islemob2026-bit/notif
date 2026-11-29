@@ -132,7 +132,7 @@ app.MapGet("/sms/app", (GatewayState state) =>
             .Select(message =>
             {
                 var body = WebUtility.HtmlEncode(message.Body).Replace("\n", "<br/>");
-                body = Regex.Replace(body, @"(https?://[^\s<]+)", "<a href=""$1"">$1</a>");
+                body = Regex.Replace(body, @"(https?://[^\s<]+)", "<a href=\"$1\">$1</a>");
                 var isOtp = message.Purpose.Contains("Otp", StringComparison.OrdinalIgnoreCase);
                 var badgeClass = isOtp ? "otp" : "alert";
                 return $"<tr><td>{message.Id}</td><td>{message.To}</td><td><span class='{badgeClass}'>{message.Purpose}</span></td><td>{message.Status}</td><td>{message.CreatedAt:HH:mm}</td><td class='body'>{body}</td></tr>";

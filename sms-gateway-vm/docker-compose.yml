@@ -1,0 +1,14 @@
+services:
+  sms-gateway:
+    image: localhost:5000/notifyops/sms-gateway:1.0
+    ports:
+      - "8080:8080"
+    environment:
+      Gateway__WebhookUrl: "http://10.10.0.12:8080/internal/v1/sms/status"
+      Gateway__WebhookSecret: "${SMS_WEBHOOK_SECRET:-lab-webhook-secret}"
+      Gateway__DeliveryDelayMs: "600"
+    networks:
+      - sim_wan
+networks:
+  sim_wan:
+    driver: bridge

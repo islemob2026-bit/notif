@@ -1,0 +1,34 @@
+version: "3.8"
+services:
+  backend:
+    image: notifyops/backend:1.0
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__SqlServer: "Server=10.10.0.14;Database=notifyopslab;User Id=sa;Password=${DB_PASSWORD:-Lab_Passw0rd!};TrustServerCertificate=True;Encrypt=False"
+      SmsGateway__BaseUrl: "http://10.10.0.13:8080"
+      SmsGateway__WebhookSecret: "${SMS_WEBHOOK_SECRET:-lab-webhook-secret}"
+      Secrets__OtpPepper: "${OTP_Pepper:-lab-otp-pepper-change-me}"
+      Secrets__TokenKey: "${TOKEN_KEY:-lab-token-signing-key-change-me}"
+      Hotlink__BaseUrl: "http://localhost/n/"
+      SEED_OPERATOR_PHONE: "${SEED_OPERATOR_PHONE:-+15551234567}"
+      SEED_SUPERVISOR_PHONE: "${SEED_SUPERVISOR_PHONE:-+15557654321}"
+    networks:
+      - app_net
+      - data_net
+  sms-gateway:
+    image: notifyops/sms-gateway:1.0
+    ports:
+      - "8099:8099"
+    environment:
+      Gateway__WebhookUrl: "http://10.10.0.12:8080/internal/v1/sms/status"
+      Gateway__WebhookSecret: "${SMS_WEBHOOK_SECRET:-lab-webhook-secret}"
+      Gateway__DeliveryDelayMs: "600"
+    networks:
+      - sim_wan
+networks:
+  app_net: { driver: bridge }
+  data_net:
+    internal: true
+  sim_wan:
+    internal: true

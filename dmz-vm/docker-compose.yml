@@ -1,0 +1,26 @@
+version: "3.8"
+services:
+  dmz:
+    image: localhost:5000/notifyops/dmz:1.0
+    ports:
+      - "8080:80"
+    networks:
+      - dmz_net
+  backend:
+    image: localhost:5000/notifyops/backend:1.0
+    environment:
+      ConnectionStrings__SqlServer: "Server=10.10.0.14;Database=notifyopslab;User Id=sa;Password=${DB_PASSWORD:-Lab_Passw0rd!};TrustServerCertificate=True;Encrypt=False"
+      SmsGateway__BaseUrl: "http://10.10.0.13:8080"
+      SmsGateway__WebhookSecret: "${SMS_WEBHOOK_SECRET:-lab-webhook-secret}"
+      Secrets__OtpPepper: "${OTP_Pepper:-lab-otp-pepper-change-me}"
+      Secrets__TokenKey: "${TOKEN_KEY:-lab-token-signing-key-change-me}"
+      Hotlink__BaseUrl: "http://localhost/n/"
+      SEED_OPERATOR_PHONE: "${SEED_OPERATOR_PHONE:-+15551234567}"
+      SEED_SUPERVISOR_PHONE: "${SEED_SUPERVISOR_PHONE:-+15557654321}"
+    depends_on: [dmz]
+    networks:
+      - dmz_net
+      - app_net
+networks:
+  dmz_net: { driver: bridge }
+  app_net: { driver: bridge }

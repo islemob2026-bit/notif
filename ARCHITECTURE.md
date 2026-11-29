@@ -301,7 +301,14 @@ flowchart LR
 
 ### 7.3 Lab deployment and network zones
 
-The container topology below is the **lab simulation** of the company's real VM topology: one firewall container and one container per zone, with **no direct container-to-container links that bypass `fw`**. For the production/company deployment with dedicated VMs, see **Section 17.2**.
+The container topology below simulates the company's real VM topology using VirtualBox VMs with Docker inside each, connected via an Internal Network (`my-internal-net`). Zone isolation is enforced by separate VMs rather than a single firewall container; SSH access is scoped to the two VMs this team owns (`dmz-vm` and `backend-vm`).
+
+**Additional lab VMs**:
+
+| VM | Role | Network | Internet |
+|---|---|---|---|
+| `dev-vm` | Developer workstation | NAT (host-only outside) | ✅ Yes — the only VM with external internet; simulates the developer laptop |
+| `firewall-vm` | Perimeter firewall | NAT + Internal Network `my-internal-net` | ❌ No; inbound only via port forward (`:80`, `:443`, `:8099`) |
 
 ```mermaid
 flowchart TB
@@ -496,7 +503,7 @@ All three roles reach the platform through the **same published DMZ port** (`80`
 
 | Persona | Source IP variable | Allowed through `fw` | Paths / ports used | SSH |
 |---|---|---|---|---|
-| Developer | `DEV_LAPTOP_IP` | `80` (lab) / `443` (prod) to `dmz`, **plus SSH** | Web admin `/web/`, API `/web/`, mobile API `/mobile/`, hotlink `/n/`, lab inbox `/sms/inbox` via `8099` | **Yes** — lab: `fw:2222…2225` DNAT to each container's `22`; production: VPN → `bastion-vm:22` only, then JIT SSH to `dmz-vm` and `backend-vm` (the two VMs this team owns). No shell on `db-vm` / `sms-vm` — see Section 17.2.9 |
+| Developer | `DEV_LAPTOP_IP` | `80` (lab) / `443` (prod) to `dmz`, **plus SSH** | Web admin `/web/`, API `/web/`, mobile API `/mobile/`, hotlink `/n/`, lab inbox `/sms/inbox` via `8099` | **Yes** — lab: `127.0.0.1:2222` → `dmz-vm:22`, `127.0.0.1:2223` → `backend-vm:22`, `127.0.0.1:2224` → `sms-gateway-vm:22`, `127.0.0.1:2225` → `db-sim-vm:22` via VirtualBox Internal Network; production: VPN → `bastion-vm:22` only, then JIT SSH to `dmz-vm` and `backend-vm` (the two VMs this team owns). No shell on `db-vm` / `sms-vm` — see Section 17.2.9 |
 | Designer | `DESIGNER_IP` | `80` (lab) / `443` (prod) to `dmz` **only** | Admin web UI `/web/` and static assets; no separate API host | **No** |
 | Mobile developer | `MOBILE_DEV_IP` | `80` (lab) / `443` (prod) to `dmz` **only** | Flutter app calls `/mobile/v1/*` and hotlink resolver `/n/*` through the DMZ proxy; optionally the lab inbox via `8099` | **No** |
 
@@ -1595,6 +1602,8 @@ Open `http://localhost/` for the dashboard, `http://localhost:8099/` for the int
 10. Inspect isolation: `docker compose exec dmz wget -qO- http://backend:8080/healthz` works, while `db:1433` and `sms-gateway:8080` are not on the DMZ network. `fw` is the only published entry point.
 
 The production firewall matrix, bastion/JIT SSH, TLS, backups, and observability remain target work; the lab is the smallest running slice that proves the contract.
+
+- **Local topology simulation:** Complete SSH and VirtualBox setup instructions live in `VM-SETUP.md` — this document records how to build the four‑VM topology (dmz-vm, backend-vm, sms-gateway-vm, db-sim-vm) on a developer laptop using linked clones, VirtualBox Internal Network `my-internal-net`, Docker inside each VM, static IPs 10.10.0.11‑14, passwordless SSH, and per‑VM compose files with static‑IP routing.
 
 ---
 
