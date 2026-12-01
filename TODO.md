@@ -72,6 +72,25 @@
 - [ ] Write audit in same transaction as the change
 - [ ] Alert on unusual reveal volume
 
+## Logs and SMS Logs
+- [ ] Application log: timestamp, level, component, correlation ID, user, client IP, method, path, status, message
+- [ ] Client IP taken from `X-Real-IP` only when request comes from `<DMZ_IP>` (otherwise use socket address)
+- [ ] Nginx on `dmz_vm`: set `X-Real-IP` and `X-Forwarded-For` from `$remote_addr`
+- [ ] Confirm no load balancer, Cloudflare, or company firewall NATs client IPs before `dmz_vm` (if so, configure `real_ip_header` / `set_real_ip_from`)
+- [ ] Decide whether `proxy_protocol` is needed to carry the original IP
+- [ ] Verify real client IP appears in application log from a known device
+- [ ] Confirm Docker networking on `vmapi` (host mode or published ports) does not hide the forwarded headers
+- [ ] Log IP on login, OTP request, OTP verify, reveal, and every `/api/branch/*` and `/api/super/*` request
+- [ ] SMS log table: timestamp, direction, sender, recipient, content, status, gateway reference
+- [ ] Record both sides of each SMS: sender (`<VMAPI_IP>` / system) and recipient (phone)
+- [ ] Log SMS status updates from the gateway (sent, delivered, failed) with timestamps
+- [ ] Log OTP SMS content redacted (no plain OTP code stored; store only reason and result)
+- [ ] Mask recipient phone in application logs (keep full number only in SMS log, restricted access)
+- [ ] Restrict who can read SMS logs (SuperAdmin only)
+- [ ] Retention policy for logs and SMS logs
+- [ ] Use UTC timestamps and store the time zone offset for display
+- [ ] Log SMS failures and retries with error reason
+
 ## Testing
 - [ ] Unit tests: scope check (in scope, sibling, parent, root, depth limit)
 - [ ] Integration test: branch admin cannot access another branch by changing ID
